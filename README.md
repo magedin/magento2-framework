@@ -185,7 +185,7 @@ This package is licensed under the proprietary MagedIn Technology license.
 For questions, issues, or support requests, please contact:
 
 - Email: support@magedin.com
-- Website: https://www.magedin.com
+- Website: https://magedin.com
 
 ## Changelog
 
