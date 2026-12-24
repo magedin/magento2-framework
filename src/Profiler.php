@@ -90,11 +90,15 @@ class Profiler
         self::reset($name);
         self::$timer[$name]['start'] = microtime(true);
         self::$memory[$name]['start'] = memory_get_usage();
+        self::$memory[$name]['start_peak'] = memory_get_peak_usage();
         return $name;
     }
 
     /**
      * Stops profiling for a given name and calculates duration and memory usage.
+     *
+     * The peak is only used when it was reached during the session. An older peak belongs to code that ran before,
+     * so in that case the memory still in use is reported. A session that was never started reports zero.
      *
      * @param string $name The name of the profiling session.
      *
@@ -102,15 +106,15 @@ class Profiler
      */
     public static function stop(string $name): void
     {
-        self::$timer[$name]['end'] = microtime(true);
-        $startTime = self::$timer[$name]['start'] ?? 0;
-        $endTime = self::$timer[$name]['end'] ?? 0;
-        self::$timer[$name]['duration'] = $endTime - $startTime;
+        $endTime = microtime(true);
+        self::$timer[$name]['end'] = $endTime;
+        self::$timer[$name]['duration'] = $endTime - (self::$timer[$name]['start'] ?? $endTime);
 
-        self::$memory[$name]['end'] = memory_get_peak_usage();
-        $startMemory = self::$memory[$name]['start'] ?? 0;
-        $endMemory = self::$memory[$name]['end'] ?? 0;
-        self::$memory[$name]['used'] = $endMemory - $startMemory;
+        $peak = memory_get_peak_usage();
+        $hasNewPeak = $peak > (self::$memory[$name]['start_peak'] ?? $peak);
+        $endMemory = $hasNewPeak ? $peak : memory_get_usage();
+        self::$memory[$name]['end'] = $endMemory;
+        self::$memory[$name]['used'] = max(0, $endMemory - (self::$memory[$name]['start'] ?? $endMemory));
     }
 
     /**
@@ -140,7 +144,7 @@ class Profiler
      */
     public static function getDuration(string $name): float
     {
-        if (empty(self::$timer[$name]['duration'])) {
+        if (!isset(self::$timer[$name]['duration'])) {
             self::stop($name);
         }
         return self::$timer[$name]['duration'] ?? 0;
@@ -156,7 +160,7 @@ class Profiler
      */
     public static function getMemory(string $name, int $format = self::MEMORY_FORMAT_BYTES): float
     {
-        if (empty(self::$memory[$name]['used'])) {
+        if (!isset(self::$memory[$name]['used'])) {
             self::stop($name);
         }
         $result = self::$memory[$name]['used'] ?? 0;

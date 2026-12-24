@@ -22,12 +22,12 @@ class Cpf
     /**
      * @var int
      */
-    const MAX_LENGTH = 11;
+    public const MAX_LENGTH = 11;
 
     /**
      * @var string
      */
-    const PAD_STRING = '0';
+    public const PAD_STRING = '0';
 
     /**
      * @var OnlyNumber

@@ -14,142 +14,142 @@ declare(strict_types=1);
 
 namespace MagedIn\Framework\Magento2\DateTime;
 
-use DateTime;
+use DateTimeInterface;
 
 class Week extends AbstractDateTime
 {
     /**
      * @var int
      */
-    const DAY_OF_WEEK_MONDAY = 1;
+    public const DAY_OF_WEEK_MONDAY = 1;
 
     /**
      * @var int
      */
-    const DAY_OF_WEEK_TUESDAY = 2;
+    public const DAY_OF_WEEK_TUESDAY = 2;
 
     /**
      * @var int
      */
-    const DAY_OF_WEEK_WEDNESDAY = 3;
+    public const DAY_OF_WEEK_WEDNESDAY = 3;
 
     /**
      * @var int
      */
-    const DAY_OF_WEEK_THURSDAY = 4;
+    public const DAY_OF_WEEK_THURSDAY = 4;
 
     /**
      * @var int
      */
-    const DAY_OF_WEEK_FRIDAY = 5;
+    public const DAY_OF_WEEK_FRIDAY = 5;
 
     /**
      * @var int
      */
-    const DAY_OF_WEEK_SATURDAY = 6;
+    public const DAY_OF_WEEK_SATURDAY = 6;
 
     /**
      * @var int
      */
-    const DAY_OF_WEEK_SUNDAY = 7;
+    public const DAY_OF_WEEK_SUNDAY = 7;
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isWeekend($datetime = null): bool
     {
-        return (self::getDayOfWeek($datetime) >= 6);
+        return ($this->getDayOfWeek($datetime) >= 6);
     }
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isWeekday($datetime = null): bool
     {
-        return !self::isWeekend($datetime);
+        return !$this->isWeekend($datetime);
     }
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isMonday($datetime = null): bool
     {
-        return (self::getDayOfWeek($datetime) == self::DAY_OF_WEEK_MONDAY);
+        return ($this->getDayOfWeek($datetime) == self::DAY_OF_WEEK_MONDAY);
     }
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isTuesday($datetime = null): bool
     {
-        return (self::getDayOfWeek($datetime) == self::DAY_OF_WEEK_TUESDAY);
+        return ($this->getDayOfWeek($datetime) == self::DAY_OF_WEEK_TUESDAY);
     }
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isWednesday($datetime = null): bool
     {
-        return (self::getDayOfWeek($datetime) == self::DAY_OF_WEEK_WEDNESDAY);
+        return ($this->getDayOfWeek($datetime) == self::DAY_OF_WEEK_WEDNESDAY);
     }
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isThursday($datetime = null): bool
     {
-        return (self::getDayOfWeek($datetime) == self::DAY_OF_WEEK_THURSDAY);
+        return ($this->getDayOfWeek($datetime) == self::DAY_OF_WEEK_THURSDAY);
     }
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isFriday($datetime = null): bool
     {
-        return (self::getDayOfWeek($datetime) == self::DAY_OF_WEEK_FRIDAY);
+        return ($this->getDayOfWeek($datetime) == self::DAY_OF_WEEK_FRIDAY);
     }
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isSaturday($datetime = null): bool
     {
-        return (self::getDayOfWeek($datetime) == self::DAY_OF_WEEK_SATURDAY);
+        return ($this->getDayOfWeek($datetime) == self::DAY_OF_WEEK_SATURDAY);
     }
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isSunday($datetime = null): bool
     {
-        return (self::getDayOfWeek($datetime) == self::DAY_OF_WEEK_SUNDAY);
+        return ($this->getDayOfWeek($datetime) == self::DAY_OF_WEEK_SUNDAY);
     }
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
-     * @return false|string
+     * @return string
      */
     public function getDayOfWeek($datetime = null): string
     {
-        return date('N', self::getDatetime($datetime));
+        return date('N', $this->getDatetime($datetime));
     }
 }

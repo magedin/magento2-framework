@@ -41,8 +41,12 @@ class DeleteButton extends AbstractButton
             $data = [
                 'label' => __($this->getLabel() ?? 'Delete'),
                 'class' => $this->getClass() ?? 'delete',
-                'on_click' => 'deleteConfirm(\'' . __($this->getConfirmMessage() ?? $defaultConfig) . '\', \'' .
-                    $this->getDeleteUrl() . '\')',
+                'on_click' => sprintf(
+                    'deleteConfirm(%s, %s%s)',
+                    $this->toJsString((string) __($this->getConfirmMessage() ?? $defaultConfig)),
+                    $this->toJsString($this->getDeleteUrl()),
+                    $this->isPostRequest() ? ', {"data": {}}' : ''
+                ),
                 'sort_order' => $this->getSortOrder() ?? 50,
             ];
         }
@@ -60,6 +64,19 @@ class DeleteButton extends AbstractButton
     protected function getDeleteUrl(): string
     {
         return $this->getUrl('*/*/delete', [$this->getRequestIdKey() => $this->getRequestId()]);
+    }
+
+    /**
+     * Whether the delete request is sent as POST.
+     *
+     * Return true when the delete controller implements HttpPostActionInterface. With the default, which is GET,
+     * such a controller answers with a 404 page.
+     *
+     * @return bool
+     */
+    protected function isPostRequest(): bool
+    {
+        return false;
     }
 
     /**

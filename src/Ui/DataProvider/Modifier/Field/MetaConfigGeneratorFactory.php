@@ -15,10 +15,10 @@ declare(strict_types=1);
 namespace MagedIn\Framework\Magento2\Ui\DataProvider\Modifier\Field;
 
 use Magento\Framework\Exception\InvalidArgumentException;
-use Magento\Framework\ObjectManager\ObjectManager;
+use Magento\Framework\ObjectManagerInterface;
 
 /**
- * DocBlock for MetaConfigGeneratorFactory class.
+ * Creates the generator of each field type.
  */
 class MetaConfigGeneratorFactory
 {
@@ -49,9 +49,9 @@ class MetaConfigGeneratorFactory
     private array $instances = [];
 
     /**
-     * @var ObjectManager
+     * @var ObjectManagerInterface
      */
-    private ObjectManager $objectManager;
+    private ObjectManagerInterface $objectManager;
 
     /**
      * @var array
@@ -59,11 +59,11 @@ class MetaConfigGeneratorFactory
     private array $generatorsMapping = [];
 
     /**
-     * @param ObjectManager $objectManager
+     * @param ObjectManagerInterface $objectManager
      * @param array $generatorsMapping
      */
     public function __construct(
-        ObjectManager $objectManager,
+        ObjectManagerInterface $objectManager,
         array $generatorsMapping = []
     ) {
         $this->objectManager = $objectManager;
@@ -82,7 +82,7 @@ class MetaConfigGeneratorFactory
     {
         $instanceClass = $this->generatorsMapping[$type] ?? null;
         if (!$instanceClass) {
-            throw new InvalidArgumentException(__('Invalid type "%s" provided for MetaConfigGenerator.', $type));
+            throw new InvalidArgumentException(__('Invalid type "%1" provided for MetaConfigGenerator.', $type));
         }
 
         if (isset($this->instances[$type])) {

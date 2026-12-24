@@ -21,10 +21,10 @@ class Cnpj
     /**
      * @var int
      */
-    const MAX_LENGTH = 14;
+    public const MAX_LENGTH = 14;
 
     /**
-     * @var \MagedIn\Normalizer\Cnpj
+     * @var CnpjNormalizer
      */
     private $normalizer;
 
@@ -56,9 +56,9 @@ class Cnpj
     private function baseValidation(string $value): bool
     {
         /**
-         * CNPJ number cannot have more than 14 numbers.
+         * Twelve letters or digits, followed by two check digits.
          */
-        if (strlen($value) > self::MAX_LENGTH) {
+        if (!preg_match(CnpjNormalizer::PATTERN, $value)) {
             return false;
         }
 
@@ -83,7 +83,7 @@ class Cnpj
          * Validate the first verifier digit.
          */
         for ($i = 0, $j = 5, $sum = 0; $i < 12; $i++) {
-            $sum += $value[$i] * $j;
+            $sum += $this->getCharacterValue($value[$i]) * $j;
             $j = ($j == 2) ? 9 : $j - 1;
         }
 
@@ -97,12 +97,24 @@ class Cnpj
          * Validate the second verifier digit.
          */
         for ($i = 0, $j = 6, $sum = 0; $i < 13; $i++) {
-            $sum += $value[$i] * $j;
+            $sum += $this->getCharacterValue($value[$i]) * $j;
             $j = ($j == 2) ? 9 : $j - 1;
         }
 
         $rest = $sum % 11;
 
         return $value[13] == ($rest < 2 ? 0 : 11 - $rest);
+    }
+
+    /**
+     * The value of each character is its ASCII code minus 48, so digits keep their own value.
+     *
+     * @param string $character
+     *
+     * @return int
+     */
+    private function getCharacterValue(string $character): int
+    {
+        return ord($character) - 48;
     }
 }

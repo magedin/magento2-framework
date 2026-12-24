@@ -28,14 +28,14 @@ class ResetButton extends AbstractButton
      * - `label`: The text displayed on the button (default: "Reset").
      * - `class`: The CSS class applied to the button (default: "reset").
      * - `on_click`: The JavaScript action triggered on click (default: reload the page).
-     * - `sort_order`: The order in which the button appears (default: 50).
+     * - `sort_order`: The order in which the button appears (default: 20).
      *
      * @return array The button configuration data.
      */
     public function getButtonData(): array
     {
         return [
-            'label' => __($this->label ?? 'Reset'),
+            'label' => __($this->getLabel() ?? 'Reset'),
             'class' => $this->getClass() ?? 'reset',
             'on_click' => 'location.reload();',
             'sort_order' => $this->getSortOrder() ?? 20,

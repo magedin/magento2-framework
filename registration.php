@@ -12,8 +12,29 @@
 
 use Magento\Framework\Component\ComponentRegistrar;
 
-ComponentRegistrar::register(
-    ComponentRegistrar::LIBRARY,
-    'magedin/magento2-framework',
-    __DIR__
-);
+/**
+ * Composer finds the classes by itself. Without it, when the files are copied to app/code/MagedIn/Framework, the "src"
+ * directory is not part of the class names, so Magento would not find any of them.
+ */
+spl_autoload_register(static function (string $className): void {
+    $prefix = 'MagedIn\\Framework\\Magento2\\';
+    if (strpos($className, $prefix) !== 0) {
+        return;
+    }
+    $file = __DIR__ . '/src/' . str_replace('\\', '/', substr($className, strlen($prefix))) . '.php';
+    if (is_file($file)) {
+        // phpcs:ignore Magento2.Security.IncludeFile
+        require_once $file;
+    }
+});
+
+/**
+ * A store can have the framework twice, from Composer and in app/code. The second one must not stop Magento.
+ */
+if ((new ComponentRegistrar())->getPath(ComponentRegistrar::LIBRARY, 'magedin/magento2-framework') === null) {
+    ComponentRegistrar::register(
+        ComponentRegistrar::LIBRARY,
+        'magedin/magento2-framework',
+        __DIR__
+    );
+}

@@ -121,8 +121,9 @@ class Metadata
         /**
          * Then we move to the composer information into the module (if it exists).
          */
-        $modulePath = $this->componentRegistrar->getPath(ComponentRegistrar::MODULE, $moduleName);
-        $moduleVersion = $this->getVersionFromComposerJson($modulePath);
+        $modulePath = $this->componentRegistrar->getPath(ComponentRegistrar::MODULE, $moduleName)
+            ?? $this->componentRegistrar->getPath(ComponentRegistrar::LIBRARY, $packageName);
+        $moduleVersion = $modulePath ? $this->getVersionFromComposerJson($modulePath) : null;
         if ($moduleVersion) {
             return $moduleVersion;
         }
@@ -131,14 +132,14 @@ class Metadata
          * Then we try to grab the info from the composer locker file.
          */
         $lockedPackage = $this->getLockedPackage($packageName);
-        if ($lockedPackage && !empty($lockedPackage['version'])) {
+        if (!empty($lockedPackage['version'])) {
             return $lockedPackage['version'];
         }
 
         /**
          * If nothing is returned from either composer or local modules, we return an unknown version message.
          */
-        $isLocalDir = str_contains($modulePath, 'app/code');
+        $isLocalDir = $modulePath && strpos($modulePath, 'app/code') !== false;
         return (string) __('Unknown Module Version%note', [
             'note' => $isLocalDir ? __(' (Installed into app/code)') : null,
         ]);
@@ -167,7 +168,8 @@ class Metadata
     }
 
     /**
-     * Converts package name to module name. If the $packageName is already the module name, return it as it is.
+     * Converts package name to module name. If the $packageName is already the module name, or belongs to no module,
+     * return it as it is.
      *
      * @param string $packageName
      *
@@ -176,7 +178,7 @@ class Metadata
     private function convertToModuleName(string $packageName): string
     {
         if (strpos($packageName, '/') !== false) {
-            return $this->packageInfo->getModuleName($packageName);
+            return $this->packageInfo->getModuleName($packageName) ?: $packageName;
         }
         return $packageName;
     }
@@ -223,19 +225,26 @@ class Metadata
     }
 
     /**
-     * DocBlock for method.
+     * Find the package in composer.lock.
+     *
+     * The version is only informative. A store without composer.json or composer.lock must not get an error for it.
      *
      * @param string $packageName
      *
      * @return array
-     * @throws Exception
      */
     private function getLockedPackage(string $packageName): array
     {
-        $lockedPackages = $this->getLockedPackages();
-        $package = array_filter($lockedPackages, static function (array $package) use ($packageName) {
-            return ($package['name'] ?? null) === $packageName;
-        });
-        return (array) reset($package);
+        try {
+            $lockedPackages = $this->getLockedPackages();
+        } catch (Exception $e) {
+            return [];
+        }
+        foreach ($lockedPackages as $package) {
+            if (($package['name'] ?? null) === $packageName) {
+                return $package;
+            }
+        }
+        return [];
     }
 }

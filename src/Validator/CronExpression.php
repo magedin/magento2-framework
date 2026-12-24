@@ -25,14 +25,17 @@ namespace MagedIn\Framework\Magento2\Validator;
  * - Hour: 0-23
  * - Day of Month: 1-31
  * - Month: 1-12
- * - Day of Week: 0-7 (0 and 7 are Sunday)
+ * - Day of Week: 0-6 (0 is Sunday)
  *
  * Special Characters:
  * - * (asterisk): matches all values
  * - , (comma): separates multiple values
  * - - (hyphen): defines ranges
  * - / (slash): defines step values
- * - ? (question mark): no specific value (only for day fields)
+ *
+ * Only what Magento's own cron runs is valid (see Magento\Cron\Model\Schedule::matchCronExpression):
+ * - ? (question mark) makes Magento throw an exception. cron:run stops, and the jobs after it are not scheduled.
+ * - 7 is never matched as a day of the week, so a job set to run on day 7 would never run.
  */
 class CronExpression
 {
@@ -53,7 +56,7 @@ class CronExpression
         self::HOUR => ['min' => 0, 'max' => 23],
         self::DAY_OF_MONTH => ['min' => 1, 'max' => 31],
         self::MONTH => ['min' => 1, 'max' => 12],
-        self::DAY_OF_WEEK => ['min' => 0, 'max' => 7],
+        self::DAY_OF_WEEK => ['min' => 0, 'max' => 6],
     ];
 
     /**
@@ -66,11 +69,6 @@ class CronExpression
         self::MONTH => 'month',
         self::DAY_OF_WEEK => 'day of week',
     ];
-
-    /**
-     * Special characters allowed in cron expressions
-     */
-    private const SPECIAL_CHARS = ['*', ',', '-', '/', '?'];
 
     /**
      * Month name aliases
@@ -86,6 +84,21 @@ class CronExpression
     private const DAY_ALIASES = [
         'sun' => 0, 'mon' => 1, 'tue' => 2, 'wed' => 3,
         'thu' => 4, 'fri' => 5, 'sat' => 6,
+    ];
+
+    /**
+     * Full month names
+     */
+    private const MONTH_NAMES = [
+        'january', 'february', 'march', 'april', 'may', 'june',
+        'july', 'august', 'september', 'october', 'november', 'december',
+    ];
+
+    /**
+     * Full day of week names
+     */
+    private const DAY_NAMES = [
+        'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',
     ];
 
     /**
@@ -201,11 +214,8 @@ class CronExpression
             return; // Wildcard is always valid
         }
 
-        if ($field === '?') {
-            if ($position !== self::DAY_OF_MONTH && $position !== self::DAY_OF_WEEK) {
-                $this->addError("Question mark (?) can only be used in day of month or day of week fields");
-                return;
-            }
+        if (strpos($field, '?') !== false) {
+            $this->addError("Question mark (?) in {$fieldName} is not supported by Magento. Use * instead");
             return;
         }
 
@@ -245,6 +255,11 @@ class CronExpression
             return;
         }
 
+        // A wildcard inside a list (e.g., 1,*)
+        if ($field === '*') {
+            return;
+        }
+
         // Validate single numeric value
         $this->validateNumericValue($field, $position, $fieldName);
     }
@@ -269,9 +284,22 @@ class CronExpression
 
         [$range, $step] = $parts;
 
+        if ($range === '') {
+            $this->addError("Invalid step expression in {$fieldName}: {$field}");
+            return;
+        }
+
         // Validate step value
         if (!ctype_digit($step) || (int) $step <= 0) {
             $this->addError("Invalid step value in {$fieldName}: {$step}");
+            return;
+        }
+
+        // A step as large as the field matches at most one value, which is not what "every N" means
+        $limits = self::FIELD_RANGES[$position];
+        $size = $limits['max'] - $limits['min'] + 1;
+        if ((int) $step >= $size) {
+            $this->addError("Invalid step value in {$fieldName}: {$step} must be less than {$size}");
             return;
         }
 
@@ -307,6 +335,11 @@ class CronExpression
 
         [$start, $end] = $parts;
 
+        if ($start === '' || $end === '') {
+            $this->addError("Invalid range expression in {$fieldName}: {$field}");
+            return;
+        }
+
         // Validate both range endpoints
         $this->validateNumericValue($start, $position, $fieldName);
         $this->validateNumericValue($end, $position, $fieldName);
@@ -336,9 +369,9 @@ class CronExpression
         $numValue = (int) $value;
         $range = self::FIELD_RANGES[$position];
 
-        // Special case for day of week: both 0 and 7 represent Sunday
         if ($position === self::DAY_OF_WEEK && $numValue === 7) {
-            $numValue = 0;
+            $this->addError('Magento does not run day of week 7. Use 0 for Sunday');
+            return;
         }
 
         if ($numValue < $range['min'] || $numValue > $range['max']) {
@@ -363,22 +396,38 @@ class CronExpression
     private function replaceAliases(string $field, int $position): string
     {
         if ($position === self::MONTH) {
-            return str_ireplace(
-                array_keys(self::MONTH_ALIASES),
-                array_values(self::MONTH_ALIASES),
-                strtolower($field)
-            );
+            return $this->replaceNames($field, self::MONTH_ALIASES, self::MONTH_NAMES);
         }
 
         if ($position === self::DAY_OF_WEEK) {
-            return str_ireplace(
-                array_keys(self::DAY_ALIASES),
-                array_values(self::DAY_ALIASES),
-                strtolower($field)
-            );
+            return $this->replaceNames($field, self::DAY_ALIASES, self::DAY_NAMES);
         }
 
         return $field;
+    }
+
+    /**
+     * Replace whole words only, so that "janfeb" is not read as 12
+     *
+     * @param string $field Field value
+     * @param array $aliases Number of each three-letter name
+     * @param array $names Full names
+     *
+     * @return string Field with the known names replaced
+     */
+    private function replaceNames(string $field, array $aliases, array $names): string
+    {
+        return (string) preg_replace_callback(
+            '/[a-z]+/',
+            static function (array $match) use ($aliases, $names): string {
+                $word = $match[0];
+                if (in_array($word, $names, true)) {
+                    $word = substr($word, 0, 3);
+                }
+                return (string) ($aliases[$word] ?? $word);
+            },
+            strtolower($field)
+        );
     }
 
     /**

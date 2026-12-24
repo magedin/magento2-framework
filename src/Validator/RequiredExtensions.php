@@ -18,7 +18,7 @@ use MagedIn\Framework\Magento2\Module\Manager\AvailabilityChecker;
 use Magento\Framework\Exception\LocalizedException;
 
 /**
- * DocBlock for RequiredExtensions class.
+ * Checks a list of modules that an extension needs.
  */
 class RequiredExtensions
 {
@@ -53,8 +53,7 @@ class RequiredExtensions
     public function areRequiredExtensionsEnabled(): void
     {
         foreach ($this->requiredExtensions as $extension) {
-            $extension = base64_decode($extension);
-            $this->availabilityChecker->isModuleEnabled($extension);
+            $this->availabilityChecker->isModuleEnabled($this->resolveModuleName((string) $extension));
         }
     }
 
@@ -65,7 +64,24 @@ class RequiredExtensions
      */
     public function getIdentifier(): string
     {
-        $identifier = 'bWFnZWRpbl9pbmFjdGl2ZV9leHRlbnNpb25zX21lc3NhZ2U=';
-        return base64_decode($identifier);
+        return 'magedin_inactive_extensions_message';
+    }
+
+    /**
+     * Module names are plain text, such as MagedIn_Core. Names in base64, used by older extensions, are still read.
+     *
+     * A module name always has an underscore, which base64 never has.
+     *
+     * @param string $extension
+     *
+     * @return string
+     */
+    private function resolveModuleName(string $extension): string
+    {
+        if (strpos($extension, '_') !== false) {
+            return $extension;
+        }
+        // phpcs:ignore Magento2.Functions.DiscouragedFunction
+        return (string) base64_decode($extension);
     }
 }

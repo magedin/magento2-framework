@@ -12,17 +12,14 @@
 
 declare(strict_types=1);
 
-namespace Formatter;
+namespace MagedIn\Framework\Magento2\Test\Unit\Formatter;
 
 use MagedIn\Framework\Magento2\Formatter\OnlyNumber;
 use PHPUnit\Framework\TestCase;
 
 class OnlyNumberTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function format()
+    public function testFormat(): void
     {
         $formatter = new OnlyNumber();
         $this->assertEquals('00000', $formatter->format('00000'));

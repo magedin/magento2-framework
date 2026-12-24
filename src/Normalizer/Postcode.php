@@ -22,7 +22,7 @@ class Postcode
     /**
      * @var int
      */
-    const MAX_LENGTH = 8;
+    public const MAX_LENGTH = 8;
 
     /**
      * @var OnlyNumber

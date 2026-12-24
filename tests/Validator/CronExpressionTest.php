@@ -12,9 +12,10 @@
 
 declare(strict_types=1);
 
-namespace Validator;
+namespace MagedIn\Framework\Magento2\Test\Unit\Validator;
 
 use MagedIn\Framework\Magento2\Validator\CronExpression;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,6 +44,7 @@ class CronExpressionTest extends TestCase
      *
      * @dataProvider validBasicExpressionsProvider
      */
+    #[DataProvider('validBasicExpressionsProvider')]
     public function testValidBasicExpressions(string $expression): void
     {
         $this->assertTrue($this->validator->validate($expression));
@@ -54,6 +56,7 @@ class CronExpressionTest extends TestCase
      *
      * @dataProvider validComplexExpressionsProvider
      */
+    #[DataProvider('validComplexExpressionsProvider')]
     public function testValidComplexExpressions(string $expression): void
     {
         $this->assertTrue($this->validator->validate($expression));
@@ -65,6 +68,7 @@ class CronExpressionTest extends TestCase
      *
      * @dataProvider invalidExpressionsProvider
      */
+    #[DataProvider('invalidExpressionsProvider')]
     public function testInvalidExpressions(string $expression, string $expectedErrorKeyword): void
     {
         $this->assertFalse($this->validator->validate($expression));
@@ -85,12 +89,18 @@ class CronExpressionTest extends TestCase
             '0 0 1 jan *',
             '0 0 15 feb *',
             '30 12 * mar 1',
-            '45 23 31 dec 0'
+            '45 23 31 dec 0',
+            '0 0 1 january *',
+            '0 0 1 Jan-June/2 *'
         ];
 
         foreach ($validExpressions as $expression) {
             $this->assertTrue($this->validator->validate($expression), "Failed for: {$expression}");
         }
+
+        // Two names together are not a number
+        $this->assertFalse($this->validator->validate('0 0 1 janfeb *'));
+        $this->assertFalse($this->validator->validate('0 0 1 marble *'));
     }
 
     /**
@@ -102,7 +112,9 @@ class CronExpressionTest extends TestCase
             '0 9 * * mon',
             '30 17 * * tue',
             '0 0 * * sun',
-            '15 12 * * sat'
+            '15 12 * * sat',
+            '0 9 * * monday',
+            '0 9 * * MON-Friday'
         ];
 
         foreach ($validExpressions as $expression) {
@@ -183,7 +195,8 @@ class CronExpressionTest extends TestCase
             '* 8,12,18 * * *',      // Multiple hours
             '* * 1,15,30 * *',      // Multiple days
             '* * * 1,6,12 *',       // Multiple months
-            '* * * * 1,3,5'         // Multiple weekdays
+            '* * * * 1,3,5',        // Multiple weekdays
+            '1,* * * * *'           // Wildcard in a list
         ];
 
         foreach ($validExpressions as $expression) {
@@ -196,18 +209,11 @@ class CronExpressionTest extends TestCase
      */
     public function testQuestionMarkUsage(): void
     {
-        // Valid usage (only in day fields)
-        $validExpressions = [
-            '0 0 ? * 1',    // Question mark in day of month
-            '0 0 1 * ?'     // Question mark in day of week
-        ];
-
-        foreach ($validExpressions as $expression) {
-            $this->assertTrue($this->validator->validate($expression), "Failed for: {$expression}");
-        }
-
-        // Invalid usage (in other fields)
+        // Magento throws an exception for it in every field, which stops cron:run
         $invalidExpressions = [
+            '0 0 ? * 1',    // Question mark in day of month
+            '0 0 1 * ?',    // Question mark in day of week
+            '0 0 1,? * *',  // Question mark in a list
             '? * * * *',    // Question mark in minute
             '* ? * * *',    // Question mark in hour
             '* * * ? *'     // Question mark in month
@@ -223,9 +229,11 @@ class CronExpressionTest extends TestCase
      */
     public function testEdgeCases(): void
     {
-        // Test Sunday as both 0 and 7
-        $this->assertTrue($this->validator->validate('0 0 * * 0'));  // Sunday as 0
-        $this->assertTrue($this->validator->validate('0 0 * * 7'));  // Sunday as 7
+        // Sunday is 0. Magento never matches 7, so the job would not run
+        $this->assertTrue($this->validator->validate('0 0 * * 0'));
+        $this->assertFalse($this->validator->validate('0 0 * * 7'));
+        $this->assertStringContainsString('Use 0 for Sunday', (string) $this->validator->getLastError());
+        $this->assertFalse($this->validator->validate('0 0 * * 5-7'));
 
         // Test empty and whitespace
         $this->assertFalse($this->validator->validate(''));
@@ -267,7 +275,7 @@ class CronExpressionTest extends TestCase
     /**
      * Data provider for valid basic expressions
      */
-    public function validBasicExpressionsProvider(): array
+    public static function validBasicExpressionsProvider(): array
     {
         return [
             ['0 0 * * *'],          // Daily at midnight
@@ -286,7 +294,7 @@ class CronExpressionTest extends TestCase
     /**
      * Data provider for valid complex expressions
      */
-    public function validComplexExpressionsProvider(): array
+    public static function validComplexExpressionsProvider(): array
     {
         return [
             ['0,15,30,45 * * * *'],     // Every 15 minutes
@@ -305,7 +313,7 @@ class CronExpressionTest extends TestCase
     /**
      * Data provider for invalid expressions
      */
-    public function invalidExpressionsProvider(): array
+    public static function invalidExpressionsProvider(): array
     {
         return [
             ['* * * *', 'Expected 5 fields'],              // Too few fields
@@ -326,7 +334,7 @@ class CronExpressionTest extends TestCase
             ['30-10 * * * *', 'start'],                    // Invalid range (start > end)
             ['1--5 * * * *', 'Invalid range'],             // Double dash
             ['1- * * * *', 'Invalid range'],               // Incomplete range
-            ['-5 * * * *', 'Invalid numeric'],             // Range starting with dash
+            ['-5 * * * *', 'Invalid range']  ,             // Range starting with dash
         ];
     }
 }

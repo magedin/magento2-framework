@@ -14,36 +14,12 @@ declare(strict_types=1);
 
 namespace MagedIn\Framework\Magento2\Ui\DataProvider\Modifier\Field;
 
-use Magento\Framework\Exception\InvalidArgumentException;
-
 /**
- * DocBlock for ConfigGenerator class.
+ * Old name of MetaConfigGenerator, with a typo. It stays here because released extensions use it.
+ *
+ * @deprecated Use MetaConfigGenerator.
+ * @see MetaConfigGenerator
  */
-class MataConfigGenerator
+class MataConfigGenerator extends MetaConfigGenerator
 {
-    /**
-     * @var MetaConfigGeneratorFactory
-     */
-    private MetaConfigGeneratorFactory $generatorFactory;
-
-    public function __construct(
-        MetaConfigGeneratorFactory $generatorFactory
-    ) {
-        $this->generatorFactory = $generatorFactory;
-    }
-
-    /**
-     * Generates the meta configuration for a field.
-     *
-     * @param array $config The configuration array for the field.
-     * @param string $type
-     *
-     * @return array The generated meta configuration.
-     * @throws InvalidArgumentException
-     */
-    public function generate(string $type, array $config): array
-    {
-        $generator = $this->generatorFactory->create($type);
-        return $generator->generate($config);
-    }
 }

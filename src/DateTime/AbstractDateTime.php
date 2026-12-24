@@ -14,35 +14,46 @@ declare(strict_types=1);
 
 namespace MagedIn\Framework\Magento2\DateTime;
 
-use DateTime;
+use DateTimeInterface;
+use InvalidArgumentException;
 
 class AbstractDateTime
 {
     /**
      * @var string
      */
-    const DEFAULT_FORMAT = 'Y-m-d H:i:s';
+    public const DEFAULT_FORMAT = 'Y-m-d H:i:s';
 
     /**
-     * @param null|string|int|DateTime $datetime
+     * Convert the given value to a timestamp. Without a value, the current time is used.
+     *
+     * A date object keeps its own calendar day: its time zone is not converted.
+     *
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return int|null
+     * @throws InvalidArgumentException When the value is not a valid date.
      */
     protected function getDatetime($datetime = null): ?int
     {
         if (null === $datetime) {
-            return self::getCurrentTimestamp();
+            return $this->getCurrentTimestamp();
         }
 
-        if ($datetime instanceof DateTime) {
-            $datetime = (string) $datetime->format(self::DEFAULT_FORMAT);
+        if (is_int($datetime)) {
+            return $datetime;
         }
 
-        if (is_string($datetime)) {
-            $datetime = strtotime($datetime);
+        if ($datetime instanceof DateTimeInterface) {
+            $datetime = $datetime->format(self::DEFAULT_FORMAT);
         }
 
-        return $datetime;
+        $timestamp = is_string($datetime) ? strtotime($datetime) : false;
+        if (false === $timestamp) {
+            throw new InvalidArgumentException('The value provided is not a valid date.');
+        }
+
+        return $timestamp;
     }
 
     /**

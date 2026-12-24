@@ -10,51 +10,54 @@
  * @author    MagedIn Support <support@magedin.com>
  */
 
+declare(strict_types=1);
+
 namespace MagedIn\Framework\Magento2\Module\Catalog\Product;
 
 use Magento\Catalog\Api\Data\ProductInterface;
-use Magento\Catalog\Model\Product\Type;
-use Magento\Bundle\Model\Product\Type as Bundle;
-use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
-use Magento\GroupedProduct\Model\Product\Type\Grouped;
-use Magento\Downloadable\Model\Product\Type as Downloadable;
 
+/**
+ * Tells the type of a product.
+ *
+ * The type codes are written here on purpose: a store can remove modules such as Bundle or Downloadable, and reading
+ * the codes from their classes would stop this class from loading.
+ */
 class ProductType
 {
     /**
      * @var string
      */
-    const TYPE_SIMPLE = Type::TYPE_SIMPLE;
+    public const TYPE_SIMPLE = 'simple';
 
     /**
      * @var string
      */
-    const TYPE_VIRTUAL = Type::TYPE_VIRTUAL;
+    public const TYPE_VIRTUAL = 'virtual';
 
     /**
      * @var string
      */
-    const TYPE_CONFIGURABLE = Configurable::TYPE_CODE;
+    public const TYPE_CONFIGURABLE = 'configurable';
 
     /**
      * @var string
      */
-    const TYPE_BUNDLE = Bundle::TYPE_CODE;
+    public const TYPE_BUNDLE = 'bundle';
 
     /**
      * @var string
      */
-    const TYPE_GROUPED = Grouped::TYPE_CODE;
+    public const TYPE_GROUPED = 'grouped';
 
     /**
      * @var string
      */
-    const TYPE_DOWNLOADABLE = Downloadable::TYPE_DOWNLOADABLE;
+    public const TYPE_DOWNLOADABLE = 'downloadable';
 
     /**
      * @var array
      */
-    const PRODUCT_TYPES = [
+    public const PRODUCT_TYPES = [
         self::TYPE_SIMPLE,
         self::TYPE_VIRTUAL,
         self::TYPE_CONFIGURABLE,
