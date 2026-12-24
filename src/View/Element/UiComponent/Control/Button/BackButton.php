@@ -34,7 +34,7 @@ class BackButton extends AbstractButton
     {
         return [
             'label' => __($this->getLabel() ?? 'Back'),
-            'on_click' => sprintf("location.href = '%s';", $this->getBackUrl()),
+            'on_click' => sprintf('location.href = %s;', $this->toJsString($this->getBackUrl())),
             'class' => $this->getClass() ?? 'back',
             'sort_order' => $this->getSortOrder() ?? 10,
         ];

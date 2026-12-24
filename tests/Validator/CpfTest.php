@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Validator;
+namespace MagedIn\Framework\Magento2\Test\Unit\Validator;
 
 use MagedIn\Framework\Magento2\Formatter\OnlyNumber;
 use MagedIn\Framework\Magento2\Formatter\StringSize;
@@ -38,20 +38,14 @@ class CpfTest extends TestCase
         $this->validator = new CpfValidator($this->normalizer);
     }
 
-    /**
-     * @test
-     */
-    public function isValid()
+    public function testIsValid(): void
     {
         $this->assertTrue($this->validator->validate('123.456.789-0'), 'CPF is not valid.');
         $this->assertTrue($this->validator->validate('1234567890'), 'CPF is not valid.');
         $this->assertTrue($this->validator->validate('xx1234567890'), 'CPF is not valid.');
     }
 
-    /**
-     * @test
-     */
-    public function isNotValid()
+    public function testIsNotValid(): void
     {
         $this->assertFalse($this->validator->validate('123.456.789-1'), 'CPF is valid.');
         $this->assertFalse($this->validator->validate('1234567891'), 'CPF is valid.');

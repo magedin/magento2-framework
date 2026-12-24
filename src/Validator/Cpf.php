@@ -21,10 +21,10 @@ class Cpf
     /**
      * @var int
      */
-    const MAX_LENGTH = 11;
+    public const MAX_LENGTH = 11;
 
     /**
-     * @var \MagedIn\Normalizer\Cpf
+     * @var CpfNormalizer
      */
     private $normalizer;
 

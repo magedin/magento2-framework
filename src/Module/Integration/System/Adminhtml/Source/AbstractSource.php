@@ -32,11 +32,21 @@ abstract class AbstractSource implements OptionSourceInterface
             foreach ($this->toOption() as $value) {
                 $this->options[] = [
                     'value' => $value,
-                    'label' => __($this->getOptionLabel($value)),
+                    'label' => __($this->getOptionLabel((string) $value) ?? $value),
                 ];
             }
         }
         return $this->options;
+    }
+
+    /**
+     * The values used to build the option list.
+     *
+     * @return array
+     */
+    public function toOption(): array
+    {
+        return $this->getOptions();
     }
 
     /**
@@ -47,7 +57,7 @@ abstract class AbstractSource implements OptionSourceInterface
     /**
      * @param string $value
      *
-     * @return string
+     * @return string|null
      */
     abstract public function getOptionLabel(string $value): ?string;
 }

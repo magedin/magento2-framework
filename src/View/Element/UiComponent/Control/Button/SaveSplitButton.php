@@ -10,6 +10,8 @@
  * @author    MagedIn Support <support@magedin.com>
  */
 
+declare(strict_types=1);
+
 namespace MagedIn\Framework\Magento2\View\Element\UiComponent\Control\Button;
 
 use Magento\Ui\Component\Control\Container;
@@ -38,7 +40,7 @@ class SaveSplitButton extends SaveButton
             'save',
             'edit',
             $this->getSortOrder() ?? 100,
-             $this->getClass() ?? 'save primary',
+            $this->getClass() ?? 'save primary',
             Container::SPLIT_BUTTON,
             'primary',
             $this->getOptions(),
@@ -116,7 +118,7 @@ class SaveSplitButton extends SaveButton
             'button_class' => $buttonClass,
             'sort_order' => $sortOrder,
             'options' => $options,
-            'dropdown_button_aria_label' => __($dropdownButtonAriaLabel),
+            'dropdown_button_aria_label' => __((string) $dropdownButtonAriaLabel),
             'disabled' => $disabled,
         ];
     }

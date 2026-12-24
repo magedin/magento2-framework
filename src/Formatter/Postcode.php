@@ -21,30 +21,16 @@ class Postcode
     /**
      * @var int
      */
-    const FIRST_GROUP_LENGTH = 5;
-
-    /**
-     * @var array
-     * @SuppressWarnings(PHPMD)
-     */
-    private $regions = [
-        0 => 'Grande São Paulo',
-        1 => 'Interior de São Paulo',
-        2 => 'Rio de Janeiro e Espírito Santo',
-        3 => 'Minas Gerais',
-        4 => 'Bahia e Sergipe',
-        5 => 'Pernambuco, Alagoas, Paraíba e Rio Grande do Norte',
-        6 => 'Ceará, Piauí, Maranhão, Pará, Amazonas, Acre, Amapá e Roraima',
-        7 => 'Distrito Federal, Goiás, Tocantins, Mato Grosso, Mato Grosso do Sul e Rondônia',
-        8 => 'Paraná e Santa Catarina',
-        9 => 'Rio Grande do Sul',
-    ];
+    public const FIRST_GROUP_LENGTH = 5;
 
     /**
      * @var PostcodeNormalizer
      */
     private PostcodeNormalizer $postcodeNormalizer;
 
+    /**
+     * @param PostcodeNormalizer $postcodeNormalizer
+     */
     public function __construct(
         PostcodeNormalizer $postcodeNormalizer
     ) {

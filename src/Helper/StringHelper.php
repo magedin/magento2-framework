@@ -23,7 +23,7 @@ class StringHelper
     public function toCamelCase(string $text): string
     {
         $text = $this->upperCaseWords($text);
-        $text = str_replace(' ', '', $text);
+        $text = str_replace([' ', "\t", "\r", "\n", "\f", "\v"], '', $text);
         return $this->lowerCaseFirst($text);
     }
 
@@ -33,7 +33,7 @@ class StringHelper
      */
     public function toLowerCase(string $text): string
     {
-        return strtolower($text);
+        return mb_strtolower($text, 'UTF-8');
     }
 
     /**
@@ -42,7 +42,7 @@ class StringHelper
      */
     public function toUpperCase(string $text): string
     {
-        return strtoupper($text);
+        return mb_strtoupper($text, 'UTF-8');
     }
 
     /**
@@ -51,7 +51,7 @@ class StringHelper
      */
     public function lowerCaseFirst(string $text): string
     {
-        return lcfirst($text);
+        return $this->toLowerCase(mb_substr($text, 0, 1, 'UTF-8')) . mb_substr($text, 1, null, 'UTF-8');
     }
 
     /**
@@ -60,7 +60,7 @@ class StringHelper
      */
     public function upperCaseFirst(string $text): string
     {
-        return ucfirst($text);
+        return $this->toUpperCase(mb_substr($text, 0, 1, 'UTF-8')) . mb_substr($text, 1, null, 'UTF-8');
     }
 
     /**
@@ -70,6 +70,10 @@ class StringHelper
      */
     public function upperCaseWords(string $text, string $separators = " \t\r\n\f\v"): string
     {
-        return ucwords($text, $separators);
+        $pattern = '/(?:^|(?<=[' . preg_quote($separators, '/') . ']))\p{Ll}/u';
+        $result = $separators === '' ? null : preg_replace_callback($pattern, function (array $match): string {
+            return $this->toUpperCase($match[0]);
+        }, $text);
+        return $result ?? ucwords($text, $separators);
     }
 }

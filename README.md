@@ -5,12 +5,14 @@ A comprehensive framework that provides utilities, helpers, and extensions to fa
 ## Features
 
 ### Module Management
-- **Metadata Provider**: Retrieve module version and metadata information
+- **Metadata**: Read a module's version and description from Composer or from its own `composer.json`
+- **ModuleMetadataProvider**: Read the `setup_version` of a module (null when the module does not declare one)
 - **Availability Checker**: Verify module dependencies and requirements
 
 ### Data Handling
 - **DataObject Extensions**: Utilities for manipulating and transferring data between objects
-- **Validators**: Validations for common data formats including Brazilian CPF/CNPJ
+- **Validators**: Validations for common data formats including Brazilian CPF and CNPJ (numeric and the alphanumeric format issued since July 2026)
+- **Cron Expression Validator**: Accepts only what the Magento cron can run, and explains what is wrong
 
 ### Time & Date
 - **DateTime Utilities**: Flexible date/time manipulation classes
@@ -22,7 +24,7 @@ A comprehensive framework that provides utilities, helpers, and extensions to fa
 
 ### UI Components
 - **MetaConfigGenerator**: Standardized UI component configuration
-- **Form Elements**: Reusable form elements and buttons for admin interfaces
+- **Form Elements**: Reusable form elements and buttons (Back, Delete, Reset, Save) for admin interfaces
 - **Version Label**: Display module version information in admin panels
 
 ### String Processing
@@ -43,7 +45,7 @@ bin/magento setup:upgrade
 
 1. Create the following directory: `app/code/MagedIn/Framework`
 2. Download the latest version from our repository
-3. Extract files to the directory you created
+3. Extract files to the directory you created. `registration.php` loads the classes, so no change to the store's `composer.json` is needed
 4. Run the following commands:
 
 ```bash
@@ -74,21 +76,23 @@ echo "Operation took {$duration} seconds and used {$memory}MB of memory";
 
 ### Getting Module Version
 
+`Metadata` takes the Composer package name.
+
 ```php
-use MagedIn\Framework\Magento2\Module\ModuleMetadataProvider;
+use MagedIn\Framework\Magento2\Module\Metadata;
 
 class MyClass
 {
-    private ModuleMetadataProvider $metadataProvider;
+    private Metadata $metadata;
 
-    public function __construct(ModuleMetadataProvider $metadataProvider)
+    public function __construct(Metadata $metadata)
     {
-        $this->metadataProvider = $metadataProvider;
+        $this->metadata = $metadata;
     }
 
     public function getModuleVersion(): string
     {
-        return $this->metadataProvider->getVersion('MagedIn_MyModule');
+        return $this->metadata->getVersion('magedin/module-my-module');
     }
 }
 ```
@@ -119,6 +123,32 @@ class DataTransfer
 }
 ```
 
+### Delete button in an admin form
+
+`DeleteButton` opens the delete URL with GET by default. When the delete controller accepts only POST
+(`HttpPostActionInterface`), override `isPostRequest()`, otherwise Magento answers 404 and nothing is deleted.
+
+```php
+use MagedIn\Framework\Magento2\View\Element\UiComponent\Control\Button\DeleteButton as BaseDeleteButton;
+
+class DeleteButton extends BaseDeleteButton
+{
+    protected function isPostRequest(): bool
+    {
+        return true;
+    }
+}
+```
+
+### Validating a cron expression
+
+`CronExpression` follows the Magento cron parser, which is stricter than the usual cron syntax:
+
+- Five fields: minute, hour, day, month and weekday.
+- Weekdays go from 0 (Sunday) to 6. Day 7 is refused, because Magento never runs it.
+- `?` is refused. A single `?` makes the Magento cron run stop with an error.
+- Month and weekday names are accepted, short or complete (`jan`, `january`, `mon`, `monday`).
+
 ## Module Structure
 
 ```
@@ -135,6 +165,7 @@ class DataTransfer
 │   ├── Normalizer/         # Data normalizers
 │   ├── Ui/                 # UI components
 │   ├── Validator/          # Validation classes
+│   ├── View/               # Admin form buttons
 │   └── Profiler.php        # Performance profiling utility
 ├── tests/                  # Unit tests
 ├── composer.json           # Composer configuration
@@ -145,25 +176,26 @@ class DataTransfer
 ## Compatibility
 
 - Magento 2.3.x, 2.4.x
-- PHP 7.4, 8.0, 8.1
-- MySQL 5.7+
+- PHP 7.4 or higher
+
+The last complete test was made in Magento 2.4.9 with PHP 8.4.
 
 ## Development
 
 ### Running Tests
 
+The tests need the Magento classes, so run them from the root of a store that has the framework:
+
 ```bash
-cd app/code/MagedIn/Framework
-composer install
-vendor/bin/phpunit
+vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist app/code/MagedIn/Framework/tests
 ```
 
 ### Coding Standards
 
-This project follows PSR-12 coding standards. To check your code:
+This project follows the Magento 2 coding standard. From the root of the store:
 
 ```bash
-composer run-script phpcs
+vendor/bin/phpcs --standard=Magento2 app/code/MagedIn/Framework/src
 ```
 
 ## Contributing
@@ -189,4 +221,4 @@ For questions, issues, or support requests, please contact:
 
 ## Changelog
 
-See the [RELEASE-NOTES.md](RELEASE-NOTES.md) file for a detailed changelog.
+See the [CHANGELOG.md](CHANGELOG.md) file for a detailed changelog.

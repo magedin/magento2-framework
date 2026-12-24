@@ -14,10 +14,12 @@ declare(strict_types=1);
 
 namespace MagedIn\Framework\Magento2\Model\Locator;
 
+use Exception;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\ObjectManagerInterface;
 use Magento\Framework\Registry;
+use Psr\Log\LoggerInterface;
 
 /**
  * Abstract class AbstractLocator implements LocatorInterface.
@@ -65,11 +67,13 @@ abstract class AbstractLocator implements LocatorInterface
     }
 
     /**
-     * Locate a model from the registry or request parameters.
+     * Locate a model from the registry or the repository.
      *
      * This method attempts to locate a model in the following order:
-     * 1. Check the registry for an already loaded model using the registry key.
-     * 2. If not found, attempt to load the model by ID from the repository.
+     * 1. Check the registry for an already loaded model using the registry key. When an ID is provided, the
+     *    registered model is only used if it is the one with that ID.
+     * 2. If not found, attempt to load the model by ID from the repository. The model becomes the current one in the
+     *    registry, unless another saved model is already there.
      * 3. If neither source provides a valid model, return null.
      *
      * @param int|null $id The ID of the model to locate. If null, the method will not attempt to load from the
@@ -79,29 +83,47 @@ abstract class AbstractLocator implements LocatorInterface
      */
     public function get(?int $id = null): ?object
     {
-        // Try to get the model from the registry first
-        $model = $this->registry->registry($this->getRegistryKey());
-        $className = $this->getModelClassName();
-        if ($model && ($model instanceof $className) && $model->getId()) {
-            return $model;
+        $current = $this->getCurrentModel();
+        if ($current && (empty($id) || (int) $current->getId() === $id)) {
+            return $current;
         }
 
-        // If no ID is provided, return null
+        // If no ID is provided, there is nothing to load
         if (empty($id)) {
             return null;
         }
 
         try {
-            // Attempt to load the model by ID from the repository
-            if ($this->getRepository() && method_exists($this->getRepository(), 'getById')) {
-                $model = $this->getRepository()->getById($id);
-                $this->registry->register($this->getRegistryKey(), $model);
+            $repository = $this->getRepository();
+            if (!method_exists($repository, 'getById')) {
+                return null;
             }
-            return $model;
-        } catch (NoSuchEntityException|\Exception $e) {
-            // Return null if the model cannot be found
+            $model = $repository->getById($id);
+        } catch (NoSuchEntityException $e) {
+            return null;
+        } catch (Exception $e) {
+            // The caller only knows that nothing was found, so the real cause has to be in the log
+            $this->objectManager->get(LoggerInterface::class)->error($e->getMessage(), ['exception' => $e]);
             return null;
         }
+
+        if ($model && !$current) {
+            $this->registry->unregister($this->getRegistryKey());
+            $this->registry->register($this->getRegistryKey(), $model);
+        }
+        return $model;
+    }
+
+    /**
+     * Get the model in the registry, if it is of the right class and was already saved.
+     *
+     * @return object|null
+     */
+    private function getCurrentModel(): ?object
+    {
+        $model = $this->registry->registry($this->getRegistryKey());
+        $className = $this->getModelClassName();
+        return ($model instanceof $className) && $model->getId() ? $model : null;
     }
 
     /**
@@ -133,9 +155,9 @@ abstract class AbstractLocator implements LocatorInterface
      *
      * This method uses the Object Manager to create a new instance of the model
      * class specified by the `getModelClassName` method. The `$data` parameter
-     * allows passing an array of data to initialize the model instance.
+     * holds constructor arguments, so the model's own data goes in its `data` key.
      *
-     * @param array $data An associative array of data to initialize the model instance.
+     * @param array $data Constructor arguments, such as ['data' => ['title' => 'Name']].
      *
      * @return mixed The newly created model instance.
      */

@@ -20,7 +20,7 @@ use Magento\Theme\Block\Html\Title as TitleBlock;
 
 class TitleProvider
 {
-    const TITLE_BLOCK_NAME = 'page.main.title';
+    public const TITLE_BLOCK_NAME = 'page.main.title';
 
     /**
      * @var LayoutInterface

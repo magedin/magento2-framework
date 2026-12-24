@@ -10,13 +10,15 @@
  * @author    MagedIn Support <support@magedin.com>
  */
 
+declare(strict_types=1);
+
 namespace MagedIn\Framework\Magento2\Message;
 
 use Magento\Framework\Message\ManagerInterface;
 use Magento\Framework\Message\MessageInterface;
 
 /**
- * DocBlock for Manager interface.
+ * Adds messages to the session without repeating the ones that are already there.
  */
 class Manager
 {
@@ -37,16 +39,16 @@ class Manager
     /**
      * Only adds an error message once.
      *
-     * @param $message
+     * @param string|\Magento\Framework\Phrase $message
      * @param string $identifier
-     * @param null $group
+     * @param string|null $group
      *
-     * @return void
+     * @return $this
      */
     public function addUniqueErrorMessage($message, string $identifier, $group = null): self
     {
-        $messages = $this->messageManager->getMessages(false, MessageInterface::TYPE_ERROR);
-        foreach ($messages->getItems() as $messageItem) {
+        $messages = $this->messageManager->getMessages(false, $group);
+        foreach ($messages->getItemsByType(MessageInterface::TYPE_ERROR) as $messageItem) {
             if ($messageItem->getIdentifier() === $identifier) {
                 return $this;
             }

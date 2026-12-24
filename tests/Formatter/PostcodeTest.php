@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace Formatter;
+namespace MagedIn\Framework\Magento2\Test\Unit\Formatter;
 
 use MagedIn\Framework\Magento2\Formatter\OnlyNumber;
 use MagedIn\Framework\Magento2\Formatter\Postcode;
@@ -33,10 +33,7 @@ class PostcodeTest extends TestCase
         $this->normalizer = new Normalizer($this->onlyNumbers, $this->stringSize);
     }
 
-    /**
-     * @test
-     */
-    public function format()
+    public function testFormat(): void
     {
         $formatter = new Postcode($this->normalizer);
         $this->assertEquals('06321-000', $formatter->format('06321-000'));

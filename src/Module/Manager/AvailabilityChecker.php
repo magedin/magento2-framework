@@ -18,7 +18,7 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Module\Manager;
 
 /**
- * DocBlock for AvailabilityChecker class.
+ * Checks if the modules needed by an extension are enabled.
  */
 class AvailabilityChecker
 {
@@ -57,9 +57,7 @@ class AvailabilityChecker
             if (true === $graceful) {
                 return false;
             }
-            $message = base64_decode('UGxlYXNlIGFjdGl2YXRlIHRoZSAlMSBtb2R1bGUu');
-            $message = __($message, $moduleName);
-            throw new LocalizedException($message);
+            throw new LocalizedException(__('Please activate the %1 module.', $moduleName));
         }
         return true;
     }

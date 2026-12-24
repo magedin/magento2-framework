@@ -22,12 +22,19 @@ class Cnpj
     /**
      * @var int
      */
-    const MAX_LENGTH = 14;
+    public const MAX_LENGTH = 14;
+
+    /**
+     * Twelve letters or digits and two check digits.
+     *
+     * @var string
+     */
+    public const PATTERN = '/^[0-9A-Z]{12}[0-9]{2}$/D';
 
     /**
      * @var string
      */
-    const PAD_STRING = '0';
+    public const PAD_STRING = '0';
 
     /**
      * @var OnlyNumber
@@ -39,6 +46,10 @@ class Cnpj
      */
     private $stringSize;
 
+    /**
+     * @param OnlyNumber $onlyNumber
+     * @param StringSize $stringSize
+     */
     public function __construct(
         OnlyNumber $onlyNumber,
         StringSize $stringSize
@@ -48,14 +59,21 @@ class Cnpj
     }
 
     /**
+     * Remove the punctuation and complete the number with zeros on the left.
+     *
+     * Since July 2026, the first 12 characters of a new CNPJ can be letters. They are kept, in upper case. Letters only
+     * before or after the digits, such as "CNPJ 11.222.333/0001-81", are not part of the number and are removed.
+     *
      * @param string $value
      *
      * @return string
      */
     public function normalize(string $value): string
     {
-        $value = $this->onlyNumber->format($value);
-        $value = $this->stringSize->format($value, self::MAX_LENGTH, self::PAD_STRING, STR_PAD_LEFT);
-        return $value;
+        $value = strtoupper((string) preg_replace('/[^0-9A-Za-z]/', '', $value));
+        if (!preg_match(self::PATTERN, $value) && preg_match('/^[A-Z]*[0-9]*[A-Z]*$/', $value)) {
+            $value = $this->onlyNumber->format($value);
+        }
+        return $this->stringSize->format($value, self::MAX_LENGTH, self::PAD_STRING, STR_PAD_LEFT);
     }
 }

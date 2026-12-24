@@ -49,18 +49,6 @@ class Environment extends AbstractSource
     /**
      * @var string[]
      */
-    private $allowedOptions = [
-        self::ENVIRONMENT_PRODUCTION,
-        self::ENVIRONMENT_STAGING,
-        self::ENVIRONMENT_TESTING,
-        self::ENVIRONMENT_TEST,
-        self::ENVIRONMENT_SANDBOX,
-        self::ENVIRONMENT_DEVELOPMENT,
-    ];
-
-    /**
-     * @var string[]
-     */
     protected $optionLabels = [
         self::ENVIRONMENT_PRODUCTION  => 'Production Environment',
         self::ENVIRONMENT_STAGING     => 'Staging Environment',
@@ -88,14 +76,6 @@ class Environment extends AbstractSource
     public function getOptions(): array
     {
         return $this->defaultOptions;
-    }
-
-    /**
-     * @return string[]
-     */
-    public function toOption(): array
-    {
-        return $this->getOptions();
     }
 
     /**

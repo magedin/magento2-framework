@@ -71,7 +71,7 @@ abstract class AbstractButton implements ButtonProviderInterface
      */
     protected function getRequestId(): ?int
     {
-        return (int) $this->getRequestParam((string) $this->getRequestIdKey());
+        return ((int) $this->getRequestParam((string) $this->getRequestIdKey())) ?: null;
     }
 
     /**
@@ -82,6 +82,24 @@ abstract class AbstractButton implements ButtonProviderInterface
     protected function getRequestIdKey(): ?string
     {
         return null;
+    }
+
+    /**
+     * Turn a text into a JavaScript string, with its quotes.
+     *
+     * Without it, an apostrophe in a translation would break the button.
+     *
+     * @param string $text The text.
+     * @return string The JavaScript string.
+     */
+    protected function toJsString(string $text): string
+    {
+        $json = (string) json_encode(
+            $text,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+            | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
+        );
+        return "'" . substr($json, 1, -1) . "'";
     }
 
     /**

@@ -12,15 +12,30 @@
     "minimum-stability": "stable",
     "require": {
         "php": "^7.4||^8.0",
-        "magento/framework": "*"
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "composer/composer": "*",
+        "magento/framework": "*",
+        "magento/module-backend": "*",
+        "magento/module-catalog": "*",
+        "magento/module-ui": "*",
+        "psr/log": "*"
     },
     "autoload": {
+        "files": [
+            "registration.php"
+        ],
         "psr-4": {
             "MagedIn\\Framework\\Magento2\\": "src"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "MagedIn\\Framework\\Magento2\\Test\\Unit\\": "tests"
+        }
+    },
     "require-dev": {
-        "phpunit/phpunit": "^10.4"
+        "phpunit/phpunit": "^9.5||^10.4||^12.0"
     },
     "config": {
         "allow-plugins": {

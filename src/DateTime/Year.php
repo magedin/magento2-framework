@@ -14,21 +14,21 @@ declare(strict_types=1);
 
 namespace MagedIn\Framework\Magento2\DateTime;
 
-use DateTime;
+use DateTimeInterface;
 
 class Year extends AbstractDateTime
 {
     /**
      * When a full year has 366 days.
      *
-     * @param null|string|int|DateTime $datetime
+     * @param null|string|int|DateTimeInterface $datetime
      *
      * @return bool
      */
     public function isLeapYear($datetime = null): bool
     {
-        $year = (int) date('Y', self::getDatetime($datetime));
-        return self::checkLeapYear($year);
+        $year = (int) date('Y', $this->getDatetime($datetime));
+        return $this->checkLeapYear($year);
     }
 
     /**

@@ -12,17 +12,14 @@
 
 declare(strict_types=1);
 
-namespace Formatter;
+namespace MagedIn\Framework\Magento2\Test\Unit\Formatter;
 
 use MagedIn\Framework\Magento2\Formatter\StringSize;
 use PHPUnit\Framework\TestCase;
 
 class StringSizeTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function format()
+    public function testFormat(): void
     {
         $formatter = new StringSize();
         $this->assertEquals('098765', $formatter->format('98765', 6, '0', STR_PAD_LEFT));
