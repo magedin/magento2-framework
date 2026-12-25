@@ -53,6 +53,8 @@ bin/magento setup:upgrade
 bin/magento cache:clean
 ```
 
+In production mode, after either installation, also run `bin/magento setup:di:compile` and `bin/magento setup:static-content:deploy`.
+
 ## Usage Examples
 
 ### Using the Profiler
