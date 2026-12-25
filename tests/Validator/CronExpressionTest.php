@@ -134,7 +134,12 @@ class CronExpressionTest extends TestCase
             '0 0 1 */2 *',      // Every 2 months
             '0 0 * * */2',      // Every 2 days of week
             '5-25/5 * * * *',   // Every 5 minutes from 5 to 25
-            '10-50/10 * * * *'  // Every 10 minutes from 10 to 50
+            '10-50/10 * * * *', // Every 10 minutes from 10 to 50
+            '*/60 * * * *',     // Every hour
+            '0 */24 * * *',     // Every day
+            '0 0 */31 * *',     // Every day 31
+            '0 0 1 */12 *',     // Every December
+            '0 0 * * */7',      // Every Sunday
         ];
 
         foreach ($validExpressions as $expression) {
@@ -144,7 +149,8 @@ class CronExpressionTest extends TestCase
         // Invalid step expressions
         $invalidExpressions = [
             '*/0 * * * *',      // Step cannot be 0
-            '*/60 * * * *',     // Step too large for minutes
+            '*/61 * * * *',     // Step too large for minutes
+            '*/90 * * * *',     // Magento would run it every hour
             '0 */25 * * *',     // Step too large for hours
             '5-/5 * * * *',     // Invalid range format
         ];
@@ -234,6 +240,11 @@ class CronExpressionTest extends TestCase
         $this->assertFalse($this->validator->validate('0 0 * * 7'));
         $this->assertStringContainsString('Use 0 for Sunday', (string) $this->validator->getLastError());
         $this->assertFalse($this->validator->validate('0 0 * * 5-7'));
+        // It would skip Sunday
+        $this->assertFalse($this->validator->validate('0 0 * * 1-7'));
+        // The whole week runs on every day
+        $this->assertTrue($this->validator->validate('0 0 * * 0-7'));
+        $this->assertTrue($this->validator->validate('0 0 * * 0-7/2'));
 
         // Test empty and whitespace
         $this->assertFalse($this->validator->validate(''));
