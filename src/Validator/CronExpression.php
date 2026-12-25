@@ -35,7 +35,7 @@ namespace MagedIn\Framework\Magento2\Validator;
  *
  * Only what Magento's own cron runs is valid (see Magento\Cron\Model\Schedule::matchCronExpression):
  * - ? (question mark) makes Magento throw an exception. cron:run stops, and the jobs after it are not scheduled.
- * - 7 is never matched as a day of the week, so a job set to run on day 7 would never run.
+ * - 7 is never matched as a day of the week. A job set to run on day 7 would never run, and 1-7 would skip Sunday.
  */
 class CronExpression
 {
@@ -295,11 +295,12 @@ class CronExpression
             return;
         }
 
-        // A step as large as the field matches at most one value, which is not what "every N" means
+        // A step equal to the size of the field is a clear schedule: 0 */24 * * * is a daily job. A larger one is not
+        // what it says, because Magento would run */90 every hour.
         $limits = self::FIELD_RANGES[$position];
         $size = $limits['max'] - $limits['min'] + 1;
-        if ((int) $step >= $size) {
-            $this->addError("Invalid step value in {$fieldName}: {$step} must be less than {$size}");
+        if ((int) $step > $size) {
+            $this->addError("Invalid step value in {$fieldName}: {$step} is greater than {$size}");
             return;
         }
 
@@ -337,6 +338,11 @@ class CronExpression
 
         if ($start === '' || $end === '') {
             $this->addError("Invalid range expression in {$fieldName}: {$field}");
+            return;
+        }
+
+        // The whole week. Magento runs it on every day, although day 7 alone never matches.
+        if ($position === self::DAY_OF_WEEK && $start === '0' && $end === '7') {
             return;
         }
 

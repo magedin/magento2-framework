@@ -145,7 +145,10 @@ class DeleteButton extends BaseDeleteButton
 `CronExpression` follows the Magento cron parser, which is stricter than the usual cron syntax:
 
 - Five fields: minute, hour, day, month and weekday.
-- Weekdays go from 0 (Sunday) to 6. Day 7 is refused, because Magento never runs it.
+- Weekdays go from 0 (Sunday) to 6. Day 7 is refused, because Magento never runs it: `1-7` would skip Sunday.
+  The only exception is `0-7`, the whole week.
+- A step can be as large as the field, such as `0 */24 * * *` for a daily job. A larger one is refused, because
+  Magento would run `*/90` every hour.
 - `?` is refused. A single `?` makes the Magento cron run stop with an error.
 - Month and weekday names are accepted, short or complete (`jan`, `january`, `mon`, `monday`).
 
