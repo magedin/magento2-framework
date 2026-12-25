@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-25
+
+### Added
+
+- `DeleteButton::isPostRequest()`: a form can delete through a controller that accepts only POST. The default is still GET.
+- The CNPJ validator and normalizer accept the alphanumeric format, issued since July 2026.
+- The cron validator accepts complete month and weekday names, such as `january` and `monday`, and lists with `*`.
+
+### Fixed
+
+- **Admin buttons**: the texts and addresses of the Back and Delete buttons are escaped. An apostrophe in a translation disabled the button.
+- **Cron validator**: refuses schedules that Magento cannot run as written, such as `?`, weekday 7 and steps larger than the field (`*/90`). One schedule with `?` made `cron:run` stop with an error.
+- **Settings pages** no longer stop with an error when a package is unknown or `composer.lock` is missing.
+- **Compatibility**: no fatal error in a store without the Bundle or Downloadable modules, and no function that exists only in PHP 8.
+- **Installation**: a manual copy to `app/code` works without changing `composer.json`, and a copy in both `vendor` and `app/code` no longer stops Magento.
+- **Locators** return the requested record when another one is in the registry, and log real errors.
+- **Messages**: a unique message is no longer repeated.
+- **Dates**: the date classes accept immutable dates and explain invalid ones.
+- **Profiler** no longer adds the memory used before the measure.
+- **StringHelper** supports accented letters.
+
+### Changed
+
+- The PHP extensions and Magento packages that the code uses are declared in `composer.json`.
+- `MetaConfigGenerator` replaces `MataConfigGenerator`, a typo. The old name still works and is deprecated.
+- The tests are no longer part of the package.
+
 ## [1.4.1] - 2026-07-07
 
 ### Fixed
